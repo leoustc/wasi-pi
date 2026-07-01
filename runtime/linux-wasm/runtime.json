@@ -1,0 +1,18 @@
+{
+  "name": "@leoustc/wasi-pi/linux-wasm-runtime",
+  "version": "0.1.0",
+  "image": "wasi-pi-runtime.wasm",
+  "entrypoint": "/runtime/guest-agent.js",
+  "status": "image-missing",
+  "requires": {
+    "runtime": ["wasmtime"],
+    "tools": ["node", "bash", "ssh", "scp", "curl"]
+  },
+  "mounts": {
+    "workspace": "/workspace",
+    "state": "/state"
+  },
+  "network": {
+    "outbound": "broad"
+  }
+}

@@ -1,0 +1,71 @@
+name: linux-wasm-runtime
+
+on:
+  workflow_dispatch:
+    inputs:
+      c2w_url:
+        description: "Optional URL to a c2w Linux amd64 release archive or binary"
+        required: false
+        type: string
+      runtime_image_url:
+        description: "Optional prebuilt wasi-pi-runtime.wasm URL to install instead of building"
+        required: false
+        type: string
+      runtime_image_sha256:
+        description: "Required when runtime_image_url is set"
+        required: false
+        type: string
+
+jobs:
+  build-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install Wasmtime
+        uses: bytecodealliance/actions/wasmtime/setup@v1
+
+      - name: Install c2w from input URL
+        if: ${{ inputs.runtime_image_url == '' && inputs.c2w_url != '' }}
+        run: |
+          set -eux
+          curl -L "${{ inputs.c2w_url }}" -o /tmp/c2w-download
+          if file /tmp/c2w-download | grep -qi 'gzip compressed'; then
+            mkdir -p /tmp/c2w
+            tar -xzf /tmp/c2w-download -C /tmp/c2w
+            find /tmp/c2w -type f -name c2w -exec chmod +x {} \; -exec sudo cp {} /usr/local/bin/c2w \;
+          else
+            chmod +x /tmp/c2w-download
+            sudo cp /tmp/c2w-download /usr/local/bin/c2w
+          fi
+
+      - name: Check c2w
+        if: ${{ inputs.runtime_image_url == '' }}
+        run: c2w --help
+
+      - name: Build Linux-wasm image
+        if: ${{ inputs.runtime_image_url == '' }}
+        run: make build-linux-wasm
+
+      - name: Install prebuilt Linux-wasm image
+        if: ${{ inputs.runtime_image_url != '' }}
+        run: |
+          test -n "${{ inputs.runtime_image_sha256 }}"
+          npm run install:linux-wasm -- --url "${{ inputs.runtime_image_url }}" --sha256 "${{ inputs.runtime_image_sha256 }}"
+
+      - name: Verify Linux-wasm isolation
+        run: make verify-linux-wasm
+
+      - name: Upload runtime image
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasi-pi-runtime-wasm
+          path: runtime/linux-wasm/wasi-pi-runtime.wasm

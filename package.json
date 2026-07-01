@@ -1,0 +1,59 @@
+{
+  "name": "@leoustc/wasi-pi",
+  "version": "0.1.0",
+  "description": "Sandbox runtime wrapper for running a Pi assistant behind a restartable WASI/Linux-wasm-style jail.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "bin": {
+    "wasi-pi": "./src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    ".dockerignore",
+    "src",
+    "runtime",
+    "API.md",
+    "CHANGELOG.md",
+    "DESIGN.md",
+    "WORKFLOW.md",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check src/agent-worker.js && node --check src/cli.js && node --check src/runtime-manifest.js && node --check runtime/linux-wasm/guest-agent.js && node --check runtime/linux-wasm/build-image.mjs && node --check runtime/linux-wasm/check-toolchain.mjs && node --check runtime/linux-wasm/install-image.mjs && node --check runtime/linux-wasm/validate-image.mjs && node --check runtime/linux-wasm/verify-isolation.mjs",
+    "build:linux-wasm": "node runtime/linux-wasm/build-image.mjs",
+    "doctor:linux-wasm": "node runtime/linux-wasm/check-toolchain.mjs",
+    "install:linux-wasm": "node runtime/linux-wasm/install-image.mjs",
+    "validate:linux-wasm": "node runtime/linux-wasm/validate-image.mjs",
+    "verify:linux-wasm": "node runtime/linux-wasm/verify-isolation.mjs",
+    "prepublishOnly": "npm test && npm run check && npm run verify:linux-wasm"
+  },
+  "keywords": [
+    "wasi",
+    "pi",
+    "sandbox",
+    "agent",
+    "ssh"
+  ],
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "^0.80.2"
+  },
+  "homepage": "https://github.com/leoustc/wasi-pi#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leoustc/wasi-pi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/leoustc/wasi-pi/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
